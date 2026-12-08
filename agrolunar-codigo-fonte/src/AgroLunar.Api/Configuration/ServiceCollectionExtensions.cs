@@ -34,6 +34,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ILeituraSensorRepository, LeituraSensorRepository>();
         services.AddScoped<ICulturaParametroRepository, CulturaParametroRepository>();
         services.AddScoped<IAlertaRepository, AlertaRepository>();
+        services.AddScoped<IRelatorioRepository, RelatorioRepository>();
 
         services.AddHealthChecks().AddDbContextCheck<AgroLunarDbContext>("banco");
         return services;
@@ -42,6 +43,10 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection AddCamadaDeNegocio(this IServiceCollection services)
     {
         services.AddSingleton(TimeProvider.System);
+        services.AddOptions<EsgOptions>()
+            .BindConfiguration(EsgOptions.Secao)
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<ITalhaoService, TalhaoService>();
         services.AddScoped<ILeituraSensorService, LeituraSensorService>();
@@ -50,6 +55,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IParametrosCulturaService, ParametrosCulturaService>();
         services.AddScoped<IRecomendacaoIrrigacaoService, RecomendacaoIrrigacaoService>();
         services.AddScoped<IAlertaService, AlertaService>();
+        services.AddScoped<IRelatorioEsgService, RelatorioEsgService>();
         return services;
     }
 
