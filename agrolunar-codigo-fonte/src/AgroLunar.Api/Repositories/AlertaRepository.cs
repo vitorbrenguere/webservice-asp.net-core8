@@ -11,8 +11,8 @@ public interface IAlertaRepository
     Task<PagedResult<Alerta>> ListarAsync(AlertaFiltro filtro, CancellationToken ct = default);
     Task<Alerta?> ObterPorIdAsync(long id, bool rastrear = false, CancellationToken ct = default);
 
-    /// <summary>Tipos com alerta aberto no talhão (base da deduplicação).</summary>
-    Task<HashSet<TipoAlerta>> TiposAbertosAsync(int talhaoId, CancellationToken ct = default);
+    /// <summary>Alertas abertos do talhão, rastreados (base da deduplicação e do escalonamento).</summary>
+    Task<List<Alerta>> ObterAbertosAsync(int talhaoId, CancellationToken ct = default);
 
     Task<ResumoAlertas> ResumirAbertosAsync(int? proprietarioId, CancellationToken ct = default);
 
@@ -60,13 +60,10 @@ public sealed class AlertaRepository : IAlertaRepository
         return query.FirstOrDefaultAsync(a => a.Id == id, ct);
     }
 
-    public async Task<HashSet<TipoAlerta>> TiposAbertosAsync(int talhaoId, CancellationToken ct = default) =>
-        (await _db.Alertas
+    public Task<List<Alerta>> ObterAbertosAsync(int talhaoId, CancellationToken ct = default) =>
+        _db.Alertas
             .Where(a => a.TalhaoId == talhaoId && !a.Resolvido)
-            .Select(a => a.Tipo)
-            .Distinct()
-            .ToListAsync(ct))
-        .ToHashSet();
+            .ToListAsync(ct);
 
     public async Task<ResumoAlertas> ResumirAbertosAsync(int? proprietarioId, CancellationToken ct = default)
     {

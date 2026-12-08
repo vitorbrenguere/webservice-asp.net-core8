@@ -72,4 +72,7 @@ public sealed class LeituraRegistradaResponse
 {
     public required LeituraResponse Leitura { get; init; }
     public required IReadOnlyList<AlertaResponse> AlertasGerados { get; init; }
+
+    /// <summary>Alertas que já estavam abertos e tiveram a severidade elevada por esta leitura.</summary>
+    public required IReadOnlyList<AlertaResponse> AlertasEscalonados { get; init; }
 }

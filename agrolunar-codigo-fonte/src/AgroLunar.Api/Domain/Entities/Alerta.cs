@@ -33,4 +33,20 @@ public class Alerta
         ResolvidoPorId = usuarioId;
         ObservacaoResolucao = string.IsNullOrWhiteSpace(observacao) ? null : observacao.Trim();
     }
+
+    /// <summary>
+    /// Agrava um alerta ainda aberto quando uma nova leitura indica situação pior.
+    /// Retorna false se a nova severidade não for maior (nada muda).
+    /// </summary>
+    public bool Escalonar(NivelPrioridade novaSeveridade, string mensagem, double valorMedido, LeituraSensor leitura)
+    {
+        if (Resolvido || novaSeveridade <= Severidade)
+            return false;
+
+        Severidade = novaSeveridade;
+        Mensagem = mensagem;
+        ValorMedido = valorMedido;
+        Leitura = leitura;
+        return true;
+    }
 }

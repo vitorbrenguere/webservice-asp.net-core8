@@ -16,11 +16,14 @@ public interface IAlertaService
     Task<AlertaResponse> ResolverAsync(long id, ResolverAlertaRequest request, CancellationToken ct = default);
 
     /// <summary>
-    /// Avalia a leitura com as <see cref="RegrasDeAlerta"/> e adiciona os novos alertas à unidade
+    /// Avalia a leitura com as <see cref="RegrasDeAlerta"/> e registra as mudanças na unidade
     /// de trabalho, sem salvar: quem chama grava leitura e alertas numa única transação.
     /// </summary>
-    Task<IReadOnlyList<Alerta>> GerarParaLeituraAsync(Talhao talhao, LeituraSensor leitura, CancellationToken ct = default);
+    Task<AvaliacaoAlertas> AvaliarLeituraAsync(Talhao talhao, LeituraSensor leitura, CancellationToken ct = default);
 }
+
+/// <summary>Alertas criados e alertas abertos que foram agravados por uma leitura.</summary>
+public sealed record AvaliacaoAlertas(IReadOnlyList<Alerta> Novos, IReadOnlyList<Alerta> Escalonados);
 
 public sealed class AlertaService : IAlertaService
 {
@@ -77,18 +80,31 @@ public sealed class AlertaService : IAlertaService
         return AlertaResponse.De(alerta);
     }
 
-    public async Task<IReadOnlyList<Alerta>> GerarParaLeituraAsync(Talhao talhao, LeituraSensor leitura, CancellationToken ct = default)
+    public async Task<AvaliacaoAlertas> AvaliarLeituraAsync(Talhao talhao, LeituraSensor leitura, CancellationToken ct = default)
     {
         var (parametros, _) = await _parametros.ObterAsync(talhao.Cultura, ct);
         var detectados = RegrasDeAlerta.Avaliar(leitura, talhao.AreaHectares, parametros);
         if (detectados.Count == 0)
-            return Array.Empty<Alerta>();
+            return new AvaliacaoAlertas(Array.Empty<Alerta>(), Array.Empty<Alerta>());
 
-        // Deduplicação: enquanto houver alerta aberto do mesmo tipo no talhão, não cria outro.
-        var abertos = await _alertas.TiposAbertosAsync(talhao.Id, ct);
-        var novos = detectados
-            .Where(d => !abertos.Contains(d.Tipo))
-            .Select(d => new Alerta
+        var abertos = (await _alertas.ObterAbertosAsync(talhao.Id, ct))
+            .GroupBy(a => a.Tipo)
+            .ToDictionary(g => g.Key, g => g.OrderByDescending(a => a.CriadoEm).First());
+
+        var novos = new List<Alerta>();
+        var escalonados = new List<Alerta>();
+
+        foreach (var d in detectados)
+        {
+            if (abertos.TryGetValue(d.Tipo, out var existente))
+            {
+                // Deduplicação: já há alerta aberto desse tipo. Só é atualizado se a situação piorou.
+                if (existente.Escalonar(d.Severidade, d.Mensagem, d.ValorMedido, leitura))
+                    escalonados.Add(existente);
+                continue;
+            }
+
+            var alerta = new Alerta
             {
                 TalhaoId = talhao.Id,
                 Leitura = leitura, // navegação: o EF grava a leitura primeiro e preenche o FK
@@ -98,11 +114,15 @@ public sealed class AlertaService : IAlertaService
                 ValorMedido = d.ValorMedido,
                 ValorLimite = d.ValorLimite,
                 CriadoEm = _relogio.GetUtcNow().UtcDateTime
-            })
-            .ToList();
+            };
+            _alertas.Adicionar(alerta);
+            novos.Add(alerta);
+        }
 
-        novos.ForEach(_alertas.Adicionar);
-        return novos;
+        if (escalonados.Count > 0)
+            _logger.LogWarning("Talhão {TalhaoId}: {Quantidade} alerta(s) escalonado(s) para severidade maior", talhao.Id, escalonados.Count);
+
+        return new AvaliacaoAlertas(novos, escalonados);
     }
 
     private async Task<Alerta> ObterAcessivelAsync(long id, bool rastrear, CancellationToken ct)

@@ -63,6 +63,26 @@ public class AlertasControllerTests : IClassFixture<AgroLunarApiFactory>
     }
 
     [Fact]
+    public async Task PostLeituraMaisGrave_EscalonaAlertaAbertoEmVezDeIgnorar()
+    {
+        var client = await _factory.CriarClienteProdutorAsync();
+        var talhaoId = await CriarTalhaoAsync(client);
+
+        var moderada = await RegistrarLeituraAsync(client, talhaoId, umidade: 22); // Média (mínimo 25%)
+        var grave = await RegistrarLeituraAsync(client, talhaoId, umidade: 15);    // Alta (mais de 5 pontos abaixo)
+
+        var original = Assert.Single(moderada.AlertasGerados);
+        Assert.Equal(NivelPrioridade.Media, original.Severidade);
+
+        Assert.Empty(grave.AlertasGerados);
+        var escalonado = Assert.Single(grave.AlertasEscalonados);
+        Assert.Equal(original.Id, escalonado.Id); // mesmo alerta, agora mais grave
+        Assert.Equal(NivelPrioridade.Alta, escalonado.Severidade);
+        Assert.Equal(grave.Leitura.Id, escalonado.LeituraSensorId);
+        Assert.Contains("15,0%", escalonado.Mensagem);
+    }
+
+    [Fact]
     public async Task PostLeituraComDesperdicio_GeraAlertasEsg()
     {
         var client = await _factory.CriarClienteProdutorAsync();

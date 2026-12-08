@@ -68,15 +68,16 @@ public sealed class LeituraSensorService : ILeituraSensorService
         };
 
         await _leituras.AdicionarAsync(leitura, ct);
-        var alertas = await _alertas.GerarParaLeituraAsync(talhao, leitura, ct);
+        var alertas = await _alertas.AvaliarLeituraAsync(talhao, leitura, ct);
 
-        // Um único SaveChanges: leitura e alertas são gravados na mesma transação.
+        // Um único SaveChanges: leitura, alertas novos e escalonados são gravados na mesma transação.
         await _leituras.SalvarAlteracoesAsync(ct);
 
         return new LeituraRegistradaResponse
         {
             Leitura = leitura.ParaResponse(),
-            AlertasGerados = alertas.Select(AlertaResponse.De).ToList()
+            AlertasGerados = alertas.Novos.Select(AlertaResponse.De).ToList(),
+            AlertasEscalonados = alertas.Escalonados.Select(AlertaResponse.De).ToList()
         };
     }
 
