@@ -1,0 +1,78 @@
+using AgroLunar.Api.Domain.Entities;
+using AgroLunar.Api.Domain.Enums;
+
+namespace AgroLunar.Api.Data.Seed;
+
+/// <summary>
+/// Dados de demonstração inseridos pela migration (HasData). Todos os valores são
+/// determinísticos (datas fixas, hashes pré-calculados) para que o EF Core não gere
+/// migrations novas a cada build.
+/// Senhas: admin@agrolunar.com / Admin@123, agronomo@agrolunar.com / Agro@123,
+/// produtor@agrolunar.com / Produtor@123.
+/// </summary>
+public static class DadosIniciais
+{
+    private static readonly DateTime DataBase = new(2026, 10, 1, 0, 0, 0, DateTimeKind.Utc);
+
+    public static readonly Usuario[] Usuarios =
+    {
+        new()
+        {
+            Id = 1, Nome = "Administrador AgroLunar", Email = "admin@agrolunar.com", Papel = PapelUsuario.Admin, CriadoEm = DataBase,
+            SenhaHash = "PBKDF2-SHA256$100000$0Sjf0dzQs9A8jCGCCLbLiQ==$lQq2njXOaRg/mOpIkRQD/t16h2x+pGcGRscNEEV5Iw0="
+        },
+        new()
+        {
+            Id = 2, Nome = "Ana Agrônoma", Email = "agronomo@agrolunar.com", Papel = PapelUsuario.Agronomo, CriadoEm = DataBase,
+            SenhaHash = "PBKDF2-SHA256$100000$oGo3ZGKmhk9iNs5+iAod0Q==$e9vk3Taopjzzo9p0kTloAqsudb9OgI26+IX/HpBeNw0="
+        },
+        new()
+        {
+            Id = 3, Nome = "Pedro Produtor", Email = "produtor@agrolunar.com", Papel = PapelUsuario.Produtor, CriadoEm = DataBase,
+            SenhaHash = "PBKDF2-SHA256$100000$Lnu8vO6AtKcBc2z2PZh2Rw==$DyaRnnaibB13CC26NvgO6/OKkcJbSA+a4iRlRKapzME="
+        }
+    };
+
+    public static readonly Talhao[] Talhoes =
+    {
+        new() { Id = 1, Nome = "Talhão Norte", Cultura = "Soja", AreaHectares = 42.5, Latitude = -22.7253, Longitude = -47.6492, TipoSolo = "Latossolo Vermelho", ProprietarioId = 3, CriadoEm = DataBase },
+        new() { Id = 2, Nome = "Talhão Sul", Cultura = "Milho", AreaHectares = 31.0, Latitude = -22.7391, Longitude = -47.6510, TipoSolo = "Argissolo", ProprietarioId = 3, CriadoEm = DataBase },
+        new() { Id = 3, Nome = "Talhão Encosta", Cultura = "Café", AreaHectares = 18.2, Latitude = -21.2101, Longitude = -45.0012, TipoSolo = "Latossolo Amarelo", ProprietarioId = 1, CriadoEm = DataBase }
+    };
+
+    /// <summary>30 dias de leituras diárias (12h UTC) para cada talhão, com variação suave e determinística.</summary>
+    public static readonly LeituraSensor[] Leituras = GerarLeituras();
+
+    private static LeituraSensor[] GerarLeituras()
+    {
+        const int dias = 30;
+        var leituras = new List<LeituraSensor>(Talhoes.Length * dias);
+        long id = 1;
+
+        foreach (var talhao in Talhoes)
+        {
+            for (var dia = 0; dia < dias; dia++)
+            {
+                // Ondas senoidais com fase diferente por talhão: dados plausíveis sem aleatoriedade.
+                var fase = talhao.Id * 1.7;
+                var chuva = dia % 7 == talhao.Id ? 18.0 + talhao.Id * 2 : 0.0;
+                var umidade = 32 + 10 * Math.Sin(dia / 4.0 + fase) + (chuva > 0 ? 8 : 0);
+                var temperatura = 24 + 5 * Math.Sin(dia / 5.0 + fase / 2);
+                var irrigacao = umidade < 28 ? 9000 + talhao.AreaHectares * 120 : chuva > 0 ? 0 : 2500;
+
+                leituras.Add(new LeituraSensor
+                {
+                    Id = id++,
+                    TalhaoId = talhao.Id,
+                    DataHora = new DateTime(2026, 11, 1, 12, 0, 0, DateTimeKind.Utc).AddDays(dia),
+                    UmidadeSolo = Math.Round(umidade, 1),
+                    TemperaturaAr = Math.Round(temperatura, 1),
+                    PrecipitacaoMm = Math.Round(chuva, 1),
+                    ConsumoAguaLitros = Math.Round(irrigacao, 0)
+                });
+            }
+        }
+
+        return leituras.ToArray();
+    }
+}

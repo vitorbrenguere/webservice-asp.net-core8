@@ -1,0 +1,11 @@
+# Normaliza finais de linha no repositório
+* text=auto
+
+# Arquivos que rodam dentro de containers Linux precisam de LF
+Dockerfile text eol=lf
+*.sh       text eol=lf
+*.yml      text eol=lf
+
+*.png binary
+*.jpg binary
+*.db  binary
