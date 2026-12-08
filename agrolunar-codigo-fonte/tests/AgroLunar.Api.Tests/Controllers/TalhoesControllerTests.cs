@@ -119,6 +119,11 @@ public class TalhoesControllerTests : IClassFixture<AgroLunarApiFactory>
         var response = await client.PostAsJsonAsync("/api/talhoes", new { nome = "X Inválido", cultura = "Soja", areaHectares = 10, latitude = -200, longitude = 0 });
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        // Validação automática do [ApiController] também sai no padrão RFC 7807.
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        var corpo = await response.Content.ReadAsStringAsync();
+        Assert.Contains("\"errors\"", corpo);
+        Assert.Contains("\"traceId\"", corpo);
     }
 
     [Fact]

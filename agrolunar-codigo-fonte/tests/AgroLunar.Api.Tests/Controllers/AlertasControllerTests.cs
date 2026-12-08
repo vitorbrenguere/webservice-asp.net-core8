@@ -55,6 +55,7 @@ public class AlertasControllerTests : IClassFixture<AgroLunarApiFactory>
         Assert.Equal(TipoAlerta.UmidadeCritica, alerta.Tipo);
         Assert.Equal(NivelPrioridade.Alta, alerta.Severidade);
         Assert.Equal(primeira.Leitura.Id, alerta.LeituraSensorId);
+        Assert.False(string.IsNullOrWhiteSpace(alerta.NomeTalhao));
         Assert.Empty(segunda.AlertasGerados); // já existe um alerta aberto do mesmo tipo
 
         var abertos = await client.GetFromJsonAsync<PagedResponse<AlertaResponse>>(

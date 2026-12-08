@@ -76,8 +76,8 @@ public sealed class LeituraSensorService : ILeituraSensorService
         return new LeituraRegistradaResponse
         {
             Leitura = leitura.ParaResponse(),
-            AlertasGerados = alertas.Novos.Select(AlertaResponse.De).ToList(),
-            AlertasEscalonados = alertas.Escalonados.Select(AlertaResponse.De).ToList()
+            AlertasGerados = alertas.Novos.Select(a => AlertaResponse.De(a, talhao.Nome)).ToList(),
+            AlertasEscalonados = alertas.Escalonados.Select(a => AlertaResponse.De(a, talhao.Nome)).ToList()
         };
     }
 

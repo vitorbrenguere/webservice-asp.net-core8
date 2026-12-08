@@ -129,7 +129,7 @@ public static class ServiceCollectionExtensions
 
     public static IServiceCollection AddApresentacao(this IServiceCollection services)
     {
-        services.AddControllers()
+        services.AddControllers(o => o.Filters.Add(new ProblemDetailsContentTypeFilter()))
             .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
         // ProblemDetails padronizado (RFC 7807) para erros, inclusive 401/403/404 sem corpo.

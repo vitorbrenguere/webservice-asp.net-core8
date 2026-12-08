@@ -40,11 +40,14 @@ public sealed class AlertaResponse
     public int? ResolvidoPorId { get; init; }
     public string? ObservacaoResolucao { get; init; }
 
-    public static AlertaResponse De(Alerta a) => new()
+    public static AlertaResponse De(Alerta a) => De(a, a.Talhao?.Nome);
+
+    /// <summary>Usado quando o nome do talhão já está em memória e a navegação não foi carregada.</summary>
+    public static AlertaResponse De(Alerta a, string? nomeTalhao) => new()
     {
         Id = a.Id,
         TalhaoId = a.TalhaoId,
-        NomeTalhao = a.Talhao?.Nome,
+        NomeTalhao = nomeTalhao,
         LeituraSensorId = a.LeituraSensorId,
         Tipo = a.Tipo,
         Severidade = a.Severidade,
