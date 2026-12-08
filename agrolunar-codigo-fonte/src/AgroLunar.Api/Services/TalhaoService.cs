@@ -20,13 +20,16 @@ public sealed class TalhaoService : ITalhaoService
 {
     private readonly ITalhaoRepository _talhoes;
     private readonly IUsuarioRepository _usuarios;
+    private readonly IAlertaRepository _alertas;
     private readonly IUsuarioAtual _usuarioAtual;
     private readonly TimeProvider _relogio;
 
-    public TalhaoService(ITalhaoRepository talhoes, IUsuarioRepository usuarios, IUsuarioAtual usuarioAtual, TimeProvider relogio)
+    public TalhaoService(ITalhaoRepository talhoes, IUsuarioRepository usuarios, IAlertaRepository alertas,
+        IUsuarioAtual usuarioAtual, TimeProvider relogio)
     {
         _talhoes = talhoes;
         _usuarios = usuarios;
+        _alertas = alertas;
         _usuarioAtual = usuarioAtual;
         _relogio = relogio;
     }
@@ -84,7 +87,9 @@ public sealed class TalhaoService : ITalhaoService
     {
         var talhao = GarantirAcesso(await _talhoes.ObterParaAlteracaoAsync(id, ct), id);
 
-        // As leituras do talhão são removidas em cascata (configurado no DbContext).
+        // Alertas primeiro (referenciam leituras com NO ACTION); depois o talhão, cujas leituras
+        // saem em cascata. Tudo no mesmo SaveChanges, ou seja, numa única transação.
+        await _alertas.RemoverDoTalhaoAsync(talhao.Id, ct);
         _talhoes.Remover(talhao);
         await _talhoes.SalvarAlteracoesAsync(ct);
     }

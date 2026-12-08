@@ -28,4 +28,4 @@ docker compose up --build
 
 ## Stack
 
-.NET 8 · ASP.NET Core Web API · Entity Framework Core (SQLite + Migrations) · Open-Meteo · Polly · JWT · xUnit · Docker
+.NET 8 · ASP.NET Core Web API · Entity Framework Core (SQL Server + Migrations) · Open-Meteo · Polly · JWT · xUnit · Docker

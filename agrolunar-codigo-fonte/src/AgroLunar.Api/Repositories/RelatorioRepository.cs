@@ -7,7 +7,7 @@ namespace AgroLunar.Api.Repositories;
 
 public interface IRelatorioRepository
 {
-    /// <summary>Página de talhões com as leituras do período agregadas (GROUP BY + LIMIT/OFFSET no banco).</summary>
+    /// <summary>Página de talhões com as leituras do período agregadas (GROUP BY + OFFSET/FETCH no banco).</summary>
     Task<PagedResult<AgregadoConsumoTalhao>> AgregarConsumoPaginadoAsync(FiltroRelatorio filtro, int pagina, int tamanhoPagina,
         CancellationToken ct = default);
 
@@ -55,7 +55,7 @@ public sealed class RelatorioRepository : IRelatorioRepository
     }
 
     /// <summary>
-    /// Somas, médias e contagens calculadas pelo SQLite: milhares de leituras viram
+    /// Somas, médias e contagens calculadas pelo SQL Server: milhares de leituras viram
     /// uma linha por talhão antes de sair do banco.
     /// </summary>
     private IQueryable<LinhaAgregada> ConsultaAgregada(FiltroRelatorio filtro)

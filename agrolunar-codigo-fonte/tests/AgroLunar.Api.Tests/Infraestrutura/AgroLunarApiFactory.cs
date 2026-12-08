@@ -2,20 +2,26 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using AgroLunar.Api.Data;
 using AgroLunar.Api.Integrations.Clima;
 using AgroLunar.Api.ViewModels;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Hosting;
 
 namespace AgroLunar.Api.Tests.Infraestrutura;
 
 /// <summary>
 /// Sobe a API real em memória (TestServer) com um banco SQLite temporário e exclusivo.
-/// As migrations e o seed são aplicados na inicialização, como em produção.
+/// Em produção a API usa SQL Server; nos testes o provider é trocado por SQLite para a
+/// suíte rodar em qualquer máquina/CI sem servidor de banco. O schema e o seed vêm do
+/// mesmo modelo EF (EnsureCreated), então regras, relacionamentos e dados são idênticos.
 /// A Open-Meteo é substituída por <see cref="FakeOpenMeteoHandler"/> (sem internet).
 /// </summary>
 public class AgroLunarApiFactory : WebApplicationFactory<Program>
@@ -36,8 +42,8 @@ public class AgroLunarApiFactory : WebApplicationFactory<Program>
         {
             config.AddInMemoryCollection(new Dictionary<string, string?>
             {
-                ["ConnectionStrings:DefaultConnection"] = $"Data Source={_caminhoBanco}",
-                ["Database:AplicarMigrationsNaInicializacao"] = "true",
+                // As migrations são específicas do SQL Server; o schema de teste vem do EnsureCreated.
+                ["Database:AplicarMigrationsNaInicializacao"] = "false",
                 ["RateLimiting:Auth:PermitLimit"] = "1000",
                 ["Jwt:Key"] = "chave-exclusiva-dos-testes-com-mais-de-32-caracteres!",
                 // Retentativa rápida para os cenários de falha não deixarem a suíte lenta.
@@ -49,10 +55,22 @@ public class AgroLunarApiFactory : WebApplicationFactory<Program>
 
         builder.ConfigureTestServices(services =>
         {
+            services.RemoveAll<DbContextOptions<AgroLunarDbContext>>();
+            services.RemoveAll<DbContextOptions>();
+            services.AddDbContext<AgroLunarDbContext>(o => o.UseSqlite($"Data Source={_caminhoBanco}"));
+
             // Mantém o cliente tipado e o pipeline de resiliência; troca só o "fio" HTTP.
             services.AddHttpClient<IClimaProvider, OpenMeteoClimaProvider>()
                 .ConfigurePrimaryHttpMessageHandler(() => OpenMeteo);
         });
+    }
+
+    protected override IHost CreateHost(IHostBuilder builder)
+    {
+        var host = base.CreateHost(builder);
+        using var scope = host.Services.CreateScope();
+        scope.ServiceProvider.GetRequiredService<AgroLunarDbContext>().Database.EnsureCreated();
+        return host;
     }
 
     /// <summary>Cria um HttpClient já autenticado (Bearer) com um dos usuários do seed.</summary>

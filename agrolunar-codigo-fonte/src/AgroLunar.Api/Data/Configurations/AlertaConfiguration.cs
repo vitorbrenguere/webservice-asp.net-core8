@@ -26,7 +26,7 @@ public class AlertaConfiguration : IEntityTypeConfiguration<Alerta>
         builder.HasOne(a => a.Leitura)
                .WithMany()
                .HasForeignKey(a => a.LeituraSensorId)
-               .OnDelete(DeleteBehavior.SetNull);
+               .OnDelete(DeleteBehavior.ClientSetNull); // NO ACTION no banco: evita "multiple cascade paths" no SQL Server
 
         builder.HasOne<Usuario>()
                .WithMany()

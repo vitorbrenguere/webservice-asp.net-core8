@@ -10,7 +10,7 @@ alertas de desperdício, relatórios de impacto hídrico) e **1, "Eficiência en
 | Item | Tecnologia |
 |---|---|
 | Framework | ASP.NET Core 8 Web API (`net8.0`) |
-| ORM / Banco | Entity Framework Core 8 + **SQLite**, com **3 Migrations** versionadas |
+| ORM / Banco | Entity Framework Core 8 + **SQL Server**, com Migrations versionadas (seed incluso) |
 | Integração externa | **Open-Meteo** (previsão do tempo) via `HttpClient` tipado + **Polly** (retry, timeout, circuit breaker) + cache |
 | Segurança | JWT Bearer, papéis (Admin / Agrônomo / Produtor), isolamento por proprietário, PBKDF2, rate limiting |
 | Erros | Middleware global → `ProblemDetails` (RFC 7807) |
@@ -96,7 +96,7 @@ custo (R$)       = energia × R$ 0,75/kWh
 
 - **Selo de eficiência:** A (≥ 40%), B (≥ 25%), C (≥ 10%), D (< 10% ou consumo acima do convencional).
 - **Totais consolidados** e **detalhe paginado por talhão**: umidade média, chuva, dias de chuva aproveitados, L/ha/dia e alertas ESG.
-- Agregação feita **no banco** (`GROUP BY` + `LIMIT/OFFSET`): milhares de leituras viram uma linha por talhão.
+- Agregação feita **no banco** (`GROUP BY` + `OFFSET/FETCH`): milhares de leituras viram uma linha por talhão.
 - As premissas ficam na seção `Esg` do `appsettings.json` e voltam na resposta, por transparência.
 
 ---
@@ -105,26 +105,35 @@ custo (R$)       = energia × R$ 0,75/kWh
 
 ### Pré-requisitos
 - [.NET SDK 8](https://dotnet.microsoft.com/download/dotnet/8.0) (ou SDK mais novo **com o runtime ASP.NET Core 8** instalado)
-- Docker (opcional)
+- **Docker Desktop** (recomendado: sobe API + SQL Server com um comando) **ou** um SQL Server local (LocalDB / Express / Developer)
 
-### Localmente
-```bash
-dotnet tool restore                     # instala o dotnet-ef 8 local (dotnet-tools.json)
-dotnet run --project src/AgroLunar.Api  # aplica as migrations e sobe a API
-```
-Abra **http://localhost:5080/swagger**.
-
-### Com Docker
+### Opção 1: Docker (recomendado)
 ```bash
 # a partir da pasta agrolunar-codigo-fonte
 docker compose up --build
 ```
-ou manualmente:
-```bash
-docker build -f src/AgroLunar.Api/Dockerfile -t agrolunar-api .
-docker run -p 8080:8080 -e Jwt__Key="uma-chave-secreta-com-pelo-menos-32-caracteres" -v agrolunar-data:/app/data agrolunar-api
+Sobe dois containers: **SQL Server 2022** (`sqlserver`, porta 1433, dados no volume `agrolunar-sqldata`) e a **API** (`api`, porta 8080).
+A API só inicia depois que o healthcheck do banco passa, e aplica as migrations sozinha.
+Abra **http://localhost:8080/swagger**.
+
+> A senha do `sa` tem um valor padrão de desenvolvimento. Para trocar: `SA_PASSWORD="OutraSenha@123" docker compose up --build`.
+
+### Opção 2: `dotnet run` com SQL Server local
+A connection string padrão (`appsettings.json`) aponta para o **LocalDB**, que vem com o Visual Studio:
 ```
-Abra **http://localhost:8080/swagger**. O banco SQLite fica no volume `agrolunar-data`.
+Server=(localdb)MSSQLLocalDB;Database=AgroLunar;Trusted_Connection=True;TrustServerCertificate=True
+```
+```bash
+dotnet tool restore                     # instala o dotnet-ef 8 local (dotnet-tools.json)
+dotnet run --project src/AgroLunar.Api  # cria o banco, aplica as migrations e sobe a API
+```
+Abra **http://localhost:5080/swagger**.
+
+Sem LocalDB? Suba só o banco do compose e aponte a API para ele:
+```bash
+docker compose up -d sqlserver
+ConnectionStrings__DefaultConnection="Server=localhost,1433;Database=AgroLunar;User Id=sa;Password=AgroLunar@2026!;TrustServerCertificate=True"   dotnet run --project src/AgroLunar.Api
+```
 
 ### Usuários de demonstração (seed)
 
@@ -142,30 +151,34 @@ No Swagger: `POST /api/auth/login` → copie o `accessToken` → botão **Author
 ```bash
 dotnet test
 ```
-Os testes **não acessam a internet**: a Open-Meteo é simulada por um `HttpMessageHandler` falso, inclusive no cenário "fora do ar".
+Os testes **não precisam de SQL Server nem de internet**:
+- cada classe de teste sobe a API real com um banco **SQLite temporário** próprio, criado a partir do **mesmo modelo EF** (`EnsureCreated`) e apagado no final;
+- a Open-Meteo é simulada por um `HttpMessageHandler` falso, inclusive no cenário "fora do ar".
 
 ---
 
 ## 3. Banco de dados e Migrations
 
-### Por que SQLite?
-O enunciado sugere Oracle (FIAP) ou SQL Server. Nesta entrega escolhemos **SQLite** de forma consciente:
+### SQL Server
+O enunciado pede Oracle (FIAP) ou SQL Server local. A API usa **SQL Server** pelo provider `Microsoft.EntityFrameworkCore.SqlServer`:
 
-- **Zero infraestrutura**: o banco é um arquivo. Quem corrige clona e roda, sem servidor, VPN ou credenciais.
-- **Funciona igual no Docker**: o container é autossuficiente, e o arquivo fica num volume persistente.
-- **Mesmo recurso de Migrations**: o EF Core trata o SQLite como qualquer outro provedor.
-- **Testes isolados**: cada classe de teste cria um banco temporário próprio, aplica as migrations e o apaga ao final.
+- **Docker-first**: o `docker-compose.yml` sobe um SQL Server 2022 com healthcheck. Quem corrige não precisa instalar banco nem ter VPN/credenciais da FIAP.
+- **Resiliência de conexão**: `EnableRetryOnFailure` refaz operações em falhas transitórias, como o banco ainda subindo no container.
+- **Integridade no banco**: FKs com `ON DELETE` explícito, índices únicos (e-mail, nome de cultura) e índices compostos para as consultas mais usadas.
+  Violações de unicidade/FK (`SqlException` 2601, 2627 e 547) viram **409 ProblemDetails** no handler global.
+- **Sem múltiplos caminhos de cascata**: o SQL Server não aceita dois caminhos de `CASCADE` até a mesma tabela.
+  Por isso `Alertas → LeiturasSensores` é `NO ACTION`, e ao excluir um talhão o serviço remove os alertas dele explicitamente, na **mesma transação** (`SaveChanges`).
 
-A troca de banco fica concentrada em **um ponto**, `Configuration/ServiceCollectionExtensions.cs` (`UseSqlite` → `UseSqlServer`/`UseOracle`).
-Nenhum Controller, Service ou Repository muda. Como migrations são específicas de provedor, nesse caso elas são geradas de novo.
+O provider fica em **um ponto**, `Configuration/ServiceCollectionExtensions.cs` (`UseSqlServer`). Nenhum Controller, Service ou Repository depende dele.
 
 ### Evolução do schema (Migrations)
 
 | Migration | O que faz |
 |---|---|
-| `InitialCreate` | Tabelas `Usuarios`, `Talhoes`, `LeiturasSensores` + seed (3 usuários, 3 talhões, 90 leituras) |
-| `AdicionaParametrosDeCultura` | Tabela `CulturasParametros` (6 culturas) + volumes de irrigação realistas no seed |
-| `AdicionaAlertas` | Tabela `Alertas` com índices de deduplicação e listagem + alertas de demonstração |
+| `InitialCreate` | Tabelas `Usuarios`, `Talhoes`, `LeiturasSensores`, `CulturasParametros` e `Alertas`, com FKs, índices e o seed completo (3 usuários, 3 talhões, 90 leituras, 6 culturas e alertas de demonstração) |
+
+> Durante o desenvolvimento o schema evoluiu em 3 migrations (base, parâmetros de cultura, alertas). Na troca para SQL Server elas foram
+> consolidadas em uma `InitialCreate` específica do provedor. Novas mudanças entram como migrations incrementais (comandos abaixo).
 
 - O modelo é definido por **Fluent API** em `Data/Configurations/` (tamanhos, índices, FKs, delete behavior, enums).
 - O **seed** entra via `HasData`, dentro das migrations. É **determinístico** (datas fixas, hashes de senha pré-calculados,
@@ -265,7 +278,7 @@ agrolunar-codigo-fonte/
 ### Paginação e otimização de consultas
 - Toda listagem aceita `?pagina=1&tamanhoPagina=20` (máximo **100**) e devolve `totalItens`, `totalPaginas`,
   `temProximaPagina` e `temPaginaAnterior`.
-- Paginação **no banco** (`COUNT` + `LIMIT/OFFSET`), inclusive sobre consultas agregadas (`GROUP BY`) no relatório ESG.
+- Paginação **no banco** (`COUNT` + `OFFSET/FETCH`), inclusive sobre consultas agregadas (`GROUP BY`) no relatório ESG.
 - `AsNoTracking()` nas leituras, ordenação estável, **índices compostos** alinhados aos filtros
   (`LeiturasSensores(TalhaoId, DataHora)`, `Alertas(TalhaoId, Resolvido, Tipo)`, `Alertas(Resolvido, Severidade, CriadoEm)`).
 - **Cache** da previsão externa (por coordenada) e dos parâmetros de cultura (tabela de referência).

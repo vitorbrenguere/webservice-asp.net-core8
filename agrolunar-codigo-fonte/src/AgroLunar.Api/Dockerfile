@@ -1,6 +1,7 @@
 # syntax=docker/dockerfile:1
-# Build a partir da RAIZ da solution (o Directory.Build.props de lá define o TargetFramework):
+# Build a partir da pasta agrolunar-codigo-fonte (o Directory.Build.props de lá define o TargetFramework):
 #   docker build -f src/AgroLunar.Api/Dockerfile -t agrolunar-api .
+# Para subir junto com o SQL Server, use: docker compose up --build
 
 # ---------- Etapa 1: build/publish com o SDK ----------
 FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
@@ -17,18 +18,14 @@ RUN dotnet publish src/AgroLunar.Api/AgroLunar.Api.csproj -c Release -o /app/pub
 # ---------- Etapa 2: runtime enxuto (sem SDK) ----------
 FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS final
 WORKDIR /app
-
-# Pasta do banco SQLite, gravável pelo usuário sem privilégios da imagem ($APP_UID).
-RUN mkdir -p /app/data && chown -R $APP_UID /app/data
-
 COPY --from=build /app/publish .
 
+# A connection string do SQL Server é injetada pelo ambiente
+# (variável ConnectionStrings__DefaultConnection; veja o docker-compose.yml).
 ENV ASPNETCORE_ENVIRONMENT=Production \
-    ASPNETCORE_HTTP_PORTS=8080 \
-    ConnectionStrings__DefaultConnection="Data Source=/app/data/agrolunar.db"
+    ASPNETCORE_HTTP_PORTS=8080
 
 EXPOSE 8080
-VOLUME ["/app/data"]
 
 # Não roda como root.
 USER $APP_UID

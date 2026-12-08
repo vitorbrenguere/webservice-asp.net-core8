@@ -6,7 +6,7 @@ namespace AgroLunar.Api.Repositories;
 public static class PaginacaoExtensions
 {
     /// <summary>
-    /// Pagina no banco: um COUNT e um SELECT com LIMIT/OFFSET. Só a página
+    /// Pagina no banco: um COUNT e um SELECT com OFFSET/FETCH. Só a página
     /// pedida sai do banco, nunca a tabela inteira.
     /// A consulta de entrada precisa vir com ordenação estável (ex.: ThenBy(Id)).
     /// </summary>

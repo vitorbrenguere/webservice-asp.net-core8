@@ -6,7 +6,7 @@ namespace AgroLunar.Api.Configuration;
 public static class WebApplicationExtensions
 {
     /// <summary>
-    /// Aplica as migrations pendentes na inicialização (cria o banco SQLite e insere o seed).
+    /// Aplica as migrations pendentes na inicialização (cria o banco no SQL Server e insere o seed).
     /// Pode ser desligado com Database:AplicarMigrationsNaInicializacao=false, caso
     /// prefira rodar "dotnet ef database update" manualmente ou num pipeline de CI/CD.
     /// </summary>

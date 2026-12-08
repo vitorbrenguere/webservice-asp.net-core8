@@ -19,6 +19,9 @@ public interface IAlertaRepository
     /// <summary>Adiciona à unidade de trabalho atual; é gravado junto com a leitura no próximo SaveChanges.</summary>
     void Adicionar(Alerta alerta);
 
+    /// <summary>Marca para exclusão todos os alertas do talhão (gravado no próximo SaveChanges).</summary>
+    Task RemoverDoTalhaoAsync(int talhaoId, CancellationToken ct = default);
+
     Task SalvarAlteracoesAsync(CancellationToken ct = default);
 }
 
@@ -86,6 +89,9 @@ public sealed class AlertaRepository : IAlertaRepository
     }
 
     public void Adicionar(Alerta alerta) => _db.Alertas.Add(alerta);
+
+    public async Task RemoverDoTalhaoAsync(int talhaoId, CancellationToken ct = default) =>
+        _db.Alertas.RemoveRange(await _db.Alertas.Where(a => a.TalhaoId == talhaoId).ToListAsync(ct));
 
     public Task SalvarAlteracoesAsync(CancellationToken ct = default) => _db.SaveChangesAsync(ct);
 }

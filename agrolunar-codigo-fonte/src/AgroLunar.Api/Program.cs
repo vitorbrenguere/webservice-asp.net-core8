@@ -8,7 +8,7 @@ builder.Services
     .AddSeguranca(builder.Configuration)        // JWT, policies, rate limiting
     .AddCamadaDeNegocio()                       // Services
     .AddIntegracoes(builder.Configuration)      // Open-Meteo (HTTP resiliente + cache)
-    .AddCamadaDeDados();                        // EF Core + SQLite, Repositories, health check
+    .AddCamadaDeDados();                        // EF Core + SQL Server, Repositories, health check
 
 var app = builder.Build();
 

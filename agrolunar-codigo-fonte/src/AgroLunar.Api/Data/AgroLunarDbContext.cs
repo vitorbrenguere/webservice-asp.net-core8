@@ -22,7 +22,7 @@ public class AgroLunarDbContext : DbContext
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
-        // O SQLite não guarda o "Kind" do DateTime. Toda data do sistema é UTC;
+        // O banco (datetime2) não guarda o "Kind" do DateTime. Toda data do sistema é UTC;
         // este conversor garante que ela volte do banco marcada como UTC.
         configurationBuilder.Properties<DateTime>().HaveConversion<UtcDateTimeConverter>();
     }

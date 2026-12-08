@@ -26,7 +26,8 @@ public static class ServiceCollectionExtensions
         {
             var connectionString = sp.GetRequiredService<IConfiguration>().GetConnectionString("DefaultConnection")
                 ?? throw new InvalidOperationException("ConnectionStrings:DefaultConnection não configurada.");
-            options.UseSqlite(connectionString);
+            options.UseSqlServer(connectionString, sql =>
+                sql.EnableRetryOnFailure(maxRetryCount: 6, maxRetryDelay: TimeSpan.FromSeconds(10), errorNumbersToAdd: null));
         });
 
         services.AddScoped<IUsuarioRepository, UsuarioRepository>();

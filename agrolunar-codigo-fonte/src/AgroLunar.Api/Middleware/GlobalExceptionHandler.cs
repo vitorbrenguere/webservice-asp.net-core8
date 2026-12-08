@@ -1,7 +1,7 @@
 using AgroLunar.Api.Domain.Exceptions;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Data.Sqlite;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 
 namespace AgroLunar.Api.Middleware;
@@ -63,7 +63,8 @@ public sealed class GlobalExceptionHandler : IExceptionHandler
         UnauthorizedAccessException => (StatusCodes.Status401Unauthorized, "Não autenticado", exception.Message),
 
         // Violação de UNIQUE/FK que escapou das validações do service (ex.: duas requisições simultâneas).
-        DbUpdateException { InnerException: SqliteException { SqliteErrorCode: 19 } } =>
+        // 2601/2627 = chave única duplicada; 547 = violação de chave estrangeira.
+        DbUpdateException { InnerException: SqlException { Number: 2601 or 2627 or 547 } } =>
             (StatusCodes.Status409Conflict, "Conflito de dados", "A operação viola uma restrição de integridade do banco."),
 
         BadHttpRequestException bad => (bad.StatusCode, "Requisição inválida", bad.Message),
