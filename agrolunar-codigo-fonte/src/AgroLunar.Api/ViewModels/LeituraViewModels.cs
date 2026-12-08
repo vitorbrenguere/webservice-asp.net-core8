@@ -32,7 +32,7 @@ public sealed class RegistrarLeituraRequest : IValidatableObject
     [Range(0, 500, ErrorMessage = "A precipitação deve estar entre 0 e 500 mm.")]
     public double PrecipitacaoMm { get; init; }
 
-    [Range(0, 10_000_000, ErrorMessage = "O consumo de água deve estar entre 0 e 10.000.000 litros.")]
+    [Range(0, 1_000_000_000, ErrorMessage = "O consumo de água deve estar entre 0 e 1 bilhão de litros.")]
     public double ConsumoAguaLitros { get; init; }
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)

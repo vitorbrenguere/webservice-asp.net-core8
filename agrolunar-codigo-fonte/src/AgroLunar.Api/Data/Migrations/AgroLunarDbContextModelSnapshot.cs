@@ -17,6 +17,120 @@ namespace AgroLunar.Api.Data.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "8.0.34");
 
+            modelBuilder.Entity("AgroLunar.Api.Domain.Entities.CulturaParametro", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<double>("CoeficienteCultura")
+                        .HasColumnType("REAL");
+
+                    b.Property<string>("Cultura")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("TEXT");
+
+                    b.Property<double>("LaminaConvencionalMmDia")
+                        .HasColumnType("REAL");
+
+                    b.Property<double>("ProfundidadeRaizMm")
+                        .HasColumnType("REAL");
+
+                    b.Property<double>("TemperaturaMaxima")
+                        .HasColumnType("REAL");
+
+                    b.Property<double>("UmidadeIdeal")
+                        .HasColumnType("REAL");
+
+                    b.Property<double>("UmidadeMaxima")
+                        .HasColumnType("REAL");
+
+                    b.Property<double>("UmidadeMinima")
+                        .HasColumnType("REAL");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Cultura")
+                        .IsUnique();
+
+                    b.ToTable("CulturasParametros", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CoeficienteCultura = 1.05,
+                            Cultura = "Soja",
+                            LaminaConvencionalMmDia = 6.0,
+                            ProfundidadeRaizMm = 300.0,
+                            TemperaturaMaxima = 35.0,
+                            UmidadeIdeal = 35.0,
+                            UmidadeMaxima = 45.0,
+                            UmidadeMinima = 25.0
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CoeficienteCultura = 1.1499999999999999,
+                            Cultura = "Milho",
+                            LaminaConvencionalMmDia = 6.5,
+                            ProfundidadeRaizMm = 400.0,
+                            TemperaturaMaxima = 35.0,
+                            UmidadeIdeal = 34.0,
+                            UmidadeMaxima = 44.0,
+                            UmidadeMinima = 24.0
+                        },
+                        new
+                        {
+                            Id = 3,
+                            CoeficienteCultura = 0.94999999999999996,
+                            Cultura = "Café",
+                            LaminaConvencionalMmDia = 4.5,
+                            ProfundidadeRaizMm = 400.0,
+                            TemperaturaMaxima = 32.0,
+                            UmidadeIdeal = 38.0,
+                            UmidadeMaxima = 48.0,
+                            UmidadeMinima = 28.0
+                        },
+                        new
+                        {
+                            Id = 4,
+                            CoeficienteCultura = 1.05,
+                            Cultura = "Feijão",
+                            LaminaConvencionalMmDia = 5.0,
+                            ProfundidadeRaizMm = 250.0,
+                            TemperaturaMaxima = 32.0,
+                            UmidadeIdeal = 36.0,
+                            UmidadeMaxima = 46.0,
+                            UmidadeMinima = 26.0
+                        },
+                        new
+                        {
+                            Id = 5,
+                            CoeficienteCultura = 1.2,
+                            Cultura = "Cana-de-açúcar",
+                            LaminaConvencionalMmDia = 6.0,
+                            ProfundidadeRaizMm = 500.0,
+                            TemperaturaMaxima = 38.0,
+                            UmidadeIdeal = 32.0,
+                            UmidadeMaxima = 42.0,
+                            UmidadeMinima = 22.0
+                        },
+                        new
+                        {
+                            Id = 6,
+                            CoeficienteCultura = 1.1000000000000001,
+                            Cultura = "Algodão",
+                            LaminaConvencionalMmDia = 5.5,
+                            ProfundidadeRaizMm = 400.0,
+                            TemperaturaMaxima = 36.0,
+                            UmidadeIdeal = 33.0,
+                            UmidadeMaxima = 43.0,
+                            UmidadeMinima = 23.0
+                        });
+                });
+
             modelBuilder.Entity("AgroLunar.Api.Domain.Entities.LeituraSensor", b =>
                 {
                     b.Property<long>("Id")
@@ -51,7 +165,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 1L,
-                            ConsumoAguaLitros = 2500.0,
+                            ConsumoAguaLitros = 1062500.0,
                             DataHora = new DateTime(2026, 11, 1, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 1,
@@ -71,7 +185,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 3L,
-                            ConsumoAguaLitros = 2500.0,
+                            ConsumoAguaLitros = 1062500.0,
                             DataHora = new DateTime(2026, 11, 3, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 1,
@@ -81,7 +195,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 4L,
-                            ConsumoAguaLitros = 2500.0,
+                            ConsumoAguaLitros = 1062500.0,
                             DataHora = new DateTime(2026, 11, 4, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 1,
@@ -91,7 +205,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 5L,
-                            ConsumoAguaLitros = 2500.0,
+                            ConsumoAguaLitros = 1062500.0,
                             DataHora = new DateTime(2026, 11, 5, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 1,
@@ -101,7 +215,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 6L,
-                            ConsumoAguaLitros = 2500.0,
+                            ConsumoAguaLitros = 1062500.0,
                             DataHora = new DateTime(2026, 11, 6, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 1,
@@ -111,7 +225,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 7L,
-                            ConsumoAguaLitros = 2500.0,
+                            ConsumoAguaLitros = 1062500.0,
                             DataHora = new DateTime(2026, 11, 7, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 1,
@@ -121,7 +235,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 8L,
-                            ConsumoAguaLitros = 2500.0,
+                            ConsumoAguaLitros = 1062500.0,
                             DataHora = new DateTime(2026, 11, 8, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 1,
@@ -141,7 +255,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 10L,
-                            ConsumoAguaLitros = 14100.0,
+                            ConsumoAguaLitros = 2125000.0,
                             DataHora = new DateTime(2026, 11, 10, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 1,
@@ -151,7 +265,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 11L,
-                            ConsumoAguaLitros = 14100.0,
+                            ConsumoAguaLitros = 2125000.0,
                             DataHora = new DateTime(2026, 11, 11, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 1,
@@ -161,7 +275,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 12L,
-                            ConsumoAguaLitros = 14100.0,
+                            ConsumoAguaLitros = 2125000.0,
                             DataHora = new DateTime(2026, 11, 12, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 1,
@@ -171,7 +285,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 13L,
-                            ConsumoAguaLitros = 14100.0,
+                            ConsumoAguaLitros = 2125000.0,
                             DataHora = new DateTime(2026, 11, 13, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 1,
@@ -181,7 +295,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 14L,
-                            ConsumoAguaLitros = 14100.0,
+                            ConsumoAguaLitros = 2125000.0,
                             DataHora = new DateTime(2026, 11, 14, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 1,
@@ -191,7 +305,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 15L,
-                            ConsumoAguaLitros = 14100.0,
+                            ConsumoAguaLitros = 2125000.0,
                             DataHora = new DateTime(2026, 11, 15, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 1,
@@ -211,7 +325,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 17L,
-                            ConsumoAguaLitros = 14100.0,
+                            ConsumoAguaLitros = 2125000.0,
                             DataHora = new DateTime(2026, 11, 17, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 1,
@@ -221,7 +335,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 18L,
-                            ConsumoAguaLitros = 2500.0,
+                            ConsumoAguaLitros = 1062500.0,
                             DataHora = new DateTime(2026, 11, 18, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 1,
@@ -231,7 +345,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 19L,
-                            ConsumoAguaLitros = 2500.0,
+                            ConsumoAguaLitros = 1062500.0,
                             DataHora = new DateTime(2026, 11, 19, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 1,
@@ -241,7 +355,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 20L,
-                            ConsumoAguaLitros = 2500.0,
+                            ConsumoAguaLitros = 1062500.0,
                             DataHora = new DateTime(2026, 11, 20, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 1,
@@ -251,7 +365,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 21L,
-                            ConsumoAguaLitros = 2500.0,
+                            ConsumoAguaLitros = 1062500.0,
                             DataHora = new DateTime(2026, 11, 21, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 1,
@@ -261,7 +375,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 22L,
-                            ConsumoAguaLitros = 2500.0,
+                            ConsumoAguaLitros = 1062500.0,
                             DataHora = new DateTime(2026, 11, 22, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 1,
@@ -281,7 +395,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 24L,
-                            ConsumoAguaLitros = 2500.0,
+                            ConsumoAguaLitros = 1062500.0,
                             DataHora = new DateTime(2026, 11, 24, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 1,
@@ -291,7 +405,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 25L,
-                            ConsumoAguaLitros = 2500.0,
+                            ConsumoAguaLitros = 1062500.0,
                             DataHora = new DateTime(2026, 11, 25, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 1,
@@ -301,7 +415,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 26L,
-                            ConsumoAguaLitros = 2500.0,
+                            ConsumoAguaLitros = 1062500.0,
                             DataHora = new DateTime(2026, 11, 26, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 1,
@@ -311,7 +425,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 27L,
-                            ConsumoAguaLitros = 2500.0,
+                            ConsumoAguaLitros = 1062500.0,
                             DataHora = new DateTime(2026, 11, 27, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 1,
@@ -321,7 +435,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 28L,
-                            ConsumoAguaLitros = 2500.0,
+                            ConsumoAguaLitros = 1062500.0,
                             DataHora = new DateTime(2026, 11, 28, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 1,
@@ -331,7 +445,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 29L,
-                            ConsumoAguaLitros = 2500.0,
+                            ConsumoAguaLitros = 1062500.0,
                             DataHora = new DateTime(2026, 11, 29, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 1,
@@ -351,7 +465,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 31L,
-                            ConsumoAguaLitros = 2500.0,
+                            ConsumoAguaLitros = 775000.0,
                             DataHora = new DateTime(2026, 11, 1, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 2,
@@ -361,7 +475,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 32L,
-                            ConsumoAguaLitros = 12720.0,
+                            ConsumoAguaLitros = 1550000.0,
                             DataHora = new DateTime(2026, 11, 2, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 2,
@@ -381,7 +495,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 34L,
-                            ConsumoAguaLitros = 12720.0,
+                            ConsumoAguaLitros = 1550000.0,
                             DataHora = new DateTime(2026, 11, 4, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 2,
@@ -391,7 +505,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 35L,
-                            ConsumoAguaLitros = 12720.0,
+                            ConsumoAguaLitros = 1550000.0,
                             DataHora = new DateTime(2026, 11, 5, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 2,
@@ -401,7 +515,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 36L,
-                            ConsumoAguaLitros = 12720.0,
+                            ConsumoAguaLitros = 1550000.0,
                             DataHora = new DateTime(2026, 11, 6, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 2,
@@ -411,7 +525,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 37L,
-                            ConsumoAguaLitros = 12720.0,
+                            ConsumoAguaLitros = 1550000.0,
                             DataHora = new DateTime(2026, 11, 7, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 2,
@@ -421,7 +535,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 38L,
-                            ConsumoAguaLitros = 12720.0,
+                            ConsumoAguaLitros = 1550000.0,
                             DataHora = new DateTime(2026, 11, 8, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 2,
@@ -431,7 +545,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 39L,
-                            ConsumoAguaLitros = 12720.0,
+                            ConsumoAguaLitros = 1550000.0,
                             DataHora = new DateTime(2026, 11, 9, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 2,
@@ -451,7 +565,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 41L,
-                            ConsumoAguaLitros = 2500.0,
+                            ConsumoAguaLitros = 775000.0,
                             DataHora = new DateTime(2026, 11, 11, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 2,
@@ -461,7 +575,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 42L,
-                            ConsumoAguaLitros = 2500.0,
+                            ConsumoAguaLitros = 775000.0,
                             DataHora = new DateTime(2026, 11, 12, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 2,
@@ -471,7 +585,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 43L,
-                            ConsumoAguaLitros = 2500.0,
+                            ConsumoAguaLitros = 775000.0,
                             DataHora = new DateTime(2026, 11, 13, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 2,
@@ -481,7 +595,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 44L,
-                            ConsumoAguaLitros = 2500.0,
+                            ConsumoAguaLitros = 775000.0,
                             DataHora = new DateTime(2026, 11, 14, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 2,
@@ -491,7 +605,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 45L,
-                            ConsumoAguaLitros = 2500.0,
+                            ConsumoAguaLitros = 775000.0,
                             DataHora = new DateTime(2026, 11, 15, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 2,
@@ -501,7 +615,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 46L,
-                            ConsumoAguaLitros = 2500.0,
+                            ConsumoAguaLitros = 775000.0,
                             DataHora = new DateTime(2026, 11, 16, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 2,
@@ -521,7 +635,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 48L,
-                            ConsumoAguaLitros = 2500.0,
+                            ConsumoAguaLitros = 775000.0,
                             DataHora = new DateTime(2026, 11, 18, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 2,
@@ -531,7 +645,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 49L,
-                            ConsumoAguaLitros = 2500.0,
+                            ConsumoAguaLitros = 775000.0,
                             DataHora = new DateTime(2026, 11, 19, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 2,
@@ -541,7 +655,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 50L,
-                            ConsumoAguaLitros = 2500.0,
+                            ConsumoAguaLitros = 775000.0,
                             DataHora = new DateTime(2026, 11, 20, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 2,
@@ -551,7 +665,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 51L,
-                            ConsumoAguaLitros = 2500.0,
+                            ConsumoAguaLitros = 775000.0,
                             DataHora = new DateTime(2026, 11, 21, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 2,
@@ -561,7 +675,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 52L,
-                            ConsumoAguaLitros = 2500.0,
+                            ConsumoAguaLitros = 775000.0,
                             DataHora = new DateTime(2026, 11, 22, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 2,
@@ -571,7 +685,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 53L,
-                            ConsumoAguaLitros = 2500.0,
+                            ConsumoAguaLitros = 775000.0,
                             DataHora = new DateTime(2026, 11, 23, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 2,
@@ -591,7 +705,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 55L,
-                            ConsumoAguaLitros = 2500.0,
+                            ConsumoAguaLitros = 775000.0,
                             DataHora = new DateTime(2026, 11, 25, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 2,
@@ -601,7 +715,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 56L,
-                            ConsumoAguaLitros = 2500.0,
+                            ConsumoAguaLitros = 775000.0,
                             DataHora = new DateTime(2026, 11, 26, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 2,
@@ -611,7 +725,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 57L,
-                            ConsumoAguaLitros = 12720.0,
+                            ConsumoAguaLitros = 1550000.0,
                             DataHora = new DateTime(2026, 11, 27, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 2,
@@ -621,7 +735,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 58L,
-                            ConsumoAguaLitros = 12720.0,
+                            ConsumoAguaLitros = 1550000.0,
                             DataHora = new DateTime(2026, 11, 28, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 2,
@@ -631,7 +745,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 59L,
-                            ConsumoAguaLitros = 12720.0,
+                            ConsumoAguaLitros = 1550000.0,
                             DataHora = new DateTime(2026, 11, 29, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 2,
@@ -641,7 +755,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 60L,
-                            ConsumoAguaLitros = 12720.0,
+                            ConsumoAguaLitros = 1550000.0,
                             DataHora = new DateTime(2026, 11, 30, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 2,
@@ -651,7 +765,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 61L,
-                            ConsumoAguaLitros = 11184.0,
+                            ConsumoAguaLitros = 910000.0,
                             DataHora = new DateTime(2026, 11, 1, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 3,
@@ -661,7 +775,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 62L,
-                            ConsumoAguaLitros = 11184.0,
+                            ConsumoAguaLitros = 910000.0,
                             DataHora = new DateTime(2026, 11, 2, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 3,
@@ -671,7 +785,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 63L,
-                            ConsumoAguaLitros = 11184.0,
+                            ConsumoAguaLitros = 910000.0,
                             DataHora = new DateTime(2026, 11, 3, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 3,
@@ -691,7 +805,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 65L,
-                            ConsumoAguaLitros = 2500.0,
+                            ConsumoAguaLitros = 455000.0,
                             DataHora = new DateTime(2026, 11, 5, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 3,
@@ -701,7 +815,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 66L,
-                            ConsumoAguaLitros = 2500.0,
+                            ConsumoAguaLitros = 455000.0,
                             DataHora = new DateTime(2026, 11, 6, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 3,
@@ -711,7 +825,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 67L,
-                            ConsumoAguaLitros = 2500.0,
+                            ConsumoAguaLitros = 455000.0,
                             DataHora = new DateTime(2026, 11, 7, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 3,
@@ -721,7 +835,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 68L,
-                            ConsumoAguaLitros = 2500.0,
+                            ConsumoAguaLitros = 455000.0,
                             DataHora = new DateTime(2026, 11, 8, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 3,
@@ -731,7 +845,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 69L,
-                            ConsumoAguaLitros = 2500.0,
+                            ConsumoAguaLitros = 455000.0,
                             DataHora = new DateTime(2026, 11, 9, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 3,
@@ -741,7 +855,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 70L,
-                            ConsumoAguaLitros = 2500.0,
+                            ConsumoAguaLitros = 455000.0,
                             DataHora = new DateTime(2026, 11, 10, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 3,
@@ -761,7 +875,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 72L,
-                            ConsumoAguaLitros = 2500.0,
+                            ConsumoAguaLitros = 455000.0,
                             DataHora = new DateTime(2026, 11, 12, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 3,
@@ -771,7 +885,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 73L,
-                            ConsumoAguaLitros = 2500.0,
+                            ConsumoAguaLitros = 455000.0,
                             DataHora = new DateTime(2026, 11, 13, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 3,
@@ -781,7 +895,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 74L,
-                            ConsumoAguaLitros = 2500.0,
+                            ConsumoAguaLitros = 455000.0,
                             DataHora = new DateTime(2026, 11, 14, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 3,
@@ -791,7 +905,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 75L,
-                            ConsumoAguaLitros = 2500.0,
+                            ConsumoAguaLitros = 455000.0,
                             DataHora = new DateTime(2026, 11, 15, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 3,
@@ -801,7 +915,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 76L,
-                            ConsumoAguaLitros = 2500.0,
+                            ConsumoAguaLitros = 455000.0,
                             DataHora = new DateTime(2026, 11, 16, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 3,
@@ -811,7 +925,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 77L,
-                            ConsumoAguaLitros = 2500.0,
+                            ConsumoAguaLitros = 455000.0,
                             DataHora = new DateTime(2026, 11, 17, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 3,
@@ -831,7 +945,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 79L,
-                            ConsumoAguaLitros = 2500.0,
+                            ConsumoAguaLitros = 455000.0,
                             DataHora = new DateTime(2026, 11, 19, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 3,
@@ -841,7 +955,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 80L,
-                            ConsumoAguaLitros = 11184.0,
+                            ConsumoAguaLitros = 910000.0,
                             DataHora = new DateTime(2026, 11, 20, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 3,
@@ -851,7 +965,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 81L,
-                            ConsumoAguaLitros = 11184.0,
+                            ConsumoAguaLitros = 910000.0,
                             DataHora = new DateTime(2026, 11, 21, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 3,
@@ -861,7 +975,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 82L,
-                            ConsumoAguaLitros = 11184.0,
+                            ConsumoAguaLitros = 910000.0,
                             DataHora = new DateTime(2026, 11, 22, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 3,
@@ -871,7 +985,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 83L,
-                            ConsumoAguaLitros = 11184.0,
+                            ConsumoAguaLitros = 910000.0,
                             DataHora = new DateTime(2026, 11, 23, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 3,
@@ -881,7 +995,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 84L,
-                            ConsumoAguaLitros = 11184.0,
+                            ConsumoAguaLitros = 910000.0,
                             DataHora = new DateTime(2026, 11, 24, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 3,
@@ -901,7 +1015,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 86L,
-                            ConsumoAguaLitros = 11184.0,
+                            ConsumoAguaLitros = 910000.0,
                             DataHora = new DateTime(2026, 11, 26, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 3,
@@ -911,7 +1025,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 87L,
-                            ConsumoAguaLitros = 11184.0,
+                            ConsumoAguaLitros = 910000.0,
                             DataHora = new DateTime(2026, 11, 27, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 3,
@@ -921,7 +1035,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 88L,
-                            ConsumoAguaLitros = 11184.0,
+                            ConsumoAguaLitros = 910000.0,
                             DataHora = new DateTime(2026, 11, 28, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 3,
@@ -931,7 +1045,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 89L,
-                            ConsumoAguaLitros = 11184.0,
+                            ConsumoAguaLitros = 910000.0,
                             DataHora = new DateTime(2026, 11, 29, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 3,
@@ -941,7 +1055,7 @@ namespace AgroLunar.Api.Data.Migrations
                         new
                         {
                             Id = 90L,
-                            ConsumoAguaLitros = 2500.0,
+                            ConsumoAguaLitros = 455000.0,
                             DataHora = new DateTime(2026, 11, 30, 12, 0, 0, 0, DateTimeKind.Utc),
                             PrecipitacaoMm = 0.0,
                             TalhaoId = 3,

@@ -32,6 +32,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IUsuarioRepository, UsuarioRepository>();
         services.AddScoped<ITalhaoRepository, TalhaoRepository>();
         services.AddScoped<ILeituraSensorRepository, LeituraSensorRepository>();
+        services.AddScoped<ICulturaParametroRepository, CulturaParametroRepository>();
 
         services.AddHealthChecks().AddDbContextCheck<AgroLunarDbContext>("banco");
         return services;
@@ -45,6 +46,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ILeituraSensorService, LeituraSensorService>();
         services.AddScoped<IClimaTalhaoService, ClimaTalhaoService>();
         services.AddScoped<IPrevisaoService, PrevisaoService>();
+        services.AddScoped<IParametrosCulturaService, ParametrosCulturaService>();
+        services.AddScoped<IRecomendacaoIrrigacaoService, RecomendacaoIrrigacaoService>();
         return services;
     }
 

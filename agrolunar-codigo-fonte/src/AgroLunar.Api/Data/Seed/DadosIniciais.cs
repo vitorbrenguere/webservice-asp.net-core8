@@ -43,6 +43,20 @@ public static class DadosIniciais
     /// <summary>30 dias de leituras diárias (12h UTC) para cada talhão, com variação suave e determinística.</summary>
     public static readonly LeituraSensor[] Leituras = GerarLeituras();
 
+    /// <summary>
+    /// Parâmetros de referência simplificados por cultura (umidade volumétrica do solo, Kc da FAO-56,
+    /// profundidade efetiva de raízes e lâmina típica da irrigação convencional por calendário fixo).
+    /// </summary>
+    public static readonly CulturaParametro[] CulturasParametros =
+    {
+        new() { Id = 1, Cultura = "Soja",           UmidadeMinima = 25, UmidadeIdeal = 35, UmidadeMaxima = 45, TemperaturaMaxima = 35, CoeficienteCultura = 1.05, ProfundidadeRaizMm = 300, LaminaConvencionalMmDia = 6.0 },
+        new() { Id = 2, Cultura = "Milho",          UmidadeMinima = 24, UmidadeIdeal = 34, UmidadeMaxima = 44, TemperaturaMaxima = 35, CoeficienteCultura = 1.15, ProfundidadeRaizMm = 400, LaminaConvencionalMmDia = 6.5 },
+        new() { Id = 3, Cultura = "Café",           UmidadeMinima = 28, UmidadeIdeal = 38, UmidadeMaxima = 48, TemperaturaMaxima = 32, CoeficienteCultura = 0.95, ProfundidadeRaizMm = 400, LaminaConvencionalMmDia = 4.5 },
+        new() { Id = 4, Cultura = "Feijão",         UmidadeMinima = 26, UmidadeIdeal = 36, UmidadeMaxima = 46, TemperaturaMaxima = 32, CoeficienteCultura = 1.05, ProfundidadeRaizMm = 250, LaminaConvencionalMmDia = 5.0 },
+        new() { Id = 5, Cultura = "Cana-de-açúcar", UmidadeMinima = 22, UmidadeIdeal = 32, UmidadeMaxima = 42, TemperaturaMaxima = 38, CoeficienteCultura = 1.20, ProfundidadeRaizMm = 500, LaminaConvencionalMmDia = 6.0 },
+        new() { Id = 6, Cultura = "Algodão",        UmidadeMinima = 23, UmidadeIdeal = 33, UmidadeMaxima = 43, TemperaturaMaxima = 36, CoeficienteCultura = 1.10, ProfundidadeRaizMm = 400, LaminaConvencionalMmDia = 5.5 }
+    };
+
     private static LeituraSensor[] GerarLeituras()
     {
         const int dias = 30;
@@ -58,7 +72,11 @@ public static class DadosIniciais
                 var chuva = dia % 7 == talhao.Id ? 18.0 + talhao.Id * 2 : 0.0;
                 var umidade = 32 + 10 * Math.Sin(dia / 4.0 + fase) + (chuva > 0 ? 8 : 0);
                 var temperatura = 24 + 5 * Math.Sin(dia / 5.0 + fase / 2);
-                var irrigacao = umidade < 28 ? 9000 + talhao.AreaHectares * 120 : chuva > 0 ? 0 : 2500;
+
+                // Manejo "inteligente" simulado: não irriga em dia de chuva, aplica lâmina maior só com solo seco.
+                // 1 mm em 1 ha = 10.000 L.
+                var laminaMm = chuva > 0 ? 0 : umidade < 28 ? 5.0 : 2.5;
+                var irrigacao = laminaMm * 10_000 * talhao.AreaHectares;
 
                 leituras.Add(new LeituraSensor
                 {
