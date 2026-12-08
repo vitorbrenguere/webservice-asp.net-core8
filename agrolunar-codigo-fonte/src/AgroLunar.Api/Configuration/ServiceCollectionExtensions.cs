@@ -43,6 +43,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<ITalhaoService, TalhaoService>();
         services.AddScoped<ILeituraSensorService, LeituraSensorService>();
+        services.AddScoped<IClimaTalhaoService, ClimaTalhaoService>();
+        services.AddScoped<IPrevisaoService, PrevisaoService>();
         return services;
     }
 

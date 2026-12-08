@@ -30,6 +30,13 @@ public sealed class LeituraSensorRepository : ILeituraSensorRepository
     public Task<LeituraSensor?> ObterPorIdAsync(int talhaoId, long id, CancellationToken ct = default) =>
         _db.LeiturasSensores.AsNoTracking().FirstOrDefaultAsync(l => l.Id == id && l.TalhaoId == talhaoId, ct);
 
+    public async Task<IReadOnlyList<LeituraSensor>> ObterUltimasAsync(int talhaoId, int quantidade, CancellationToken ct = default) =>
+        await _db.LeiturasSensores.AsNoTracking()
+            .Where(l => l.TalhaoId == talhaoId)
+            .OrderByDescending(l => l.DataHora).ThenByDescending(l => l.Id)
+            .Take(quantidade)
+            .ToListAsync(ct);
+
     public async Task AdicionarAsync(LeituraSensor leitura, CancellationToken ct = default) =>
         await _db.LeiturasSensores.AddAsync(leitura, ct);
 

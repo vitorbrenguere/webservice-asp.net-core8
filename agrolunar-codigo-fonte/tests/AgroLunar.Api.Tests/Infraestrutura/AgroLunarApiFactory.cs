@@ -2,19 +2,23 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using AgroLunar.Api.Integrations.Clima;
 using AgroLunar.Api.ViewModels;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace AgroLunar.Api.Tests.Infraestrutura;
 
 /// <summary>
 /// Sobe a API real em memória (TestServer) com um banco SQLite temporário e exclusivo.
 /// As migrations e o seed são aplicados na inicialização, como em produção.
+/// A Open-Meteo é substituída por <see cref="FakeOpenMeteoHandler"/> (sem internet).
 /// </summary>
-public sealed class AgroLunarApiFactory : WebApplicationFactory<Program>
+public class AgroLunarApiFactory : WebApplicationFactory<Program>
 {
     public static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
     {
@@ -22,6 +26,8 @@ public sealed class AgroLunarApiFactory : WebApplicationFactory<Program>
     };
 
     private readonly string _caminhoBanco = Path.Combine(Path.GetTempPath(), $"agrolunar-tests-{Guid.NewGuid():N}.db");
+
+    public FakeOpenMeteoHandler OpenMeteo { get; } = new();
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -33,8 +39,19 @@ public sealed class AgroLunarApiFactory : WebApplicationFactory<Program>
                 ["ConnectionStrings:DefaultConnection"] = $"Data Source={_caminhoBanco}",
                 ["Database:AplicarMigrationsNaInicializacao"] = "true",
                 ["RateLimiting:Auth:PermitLimit"] = "1000",
-                ["Jwt:Key"] = "chave-exclusiva-dos-testes-com-mais-de-32-caracteres!"
+                ["Jwt:Key"] = "chave-exclusiva-dos-testes-com-mais-de-32-caracteres!",
+                // Retentativa rápida para os cenários de falha não deixarem a suíte lenta.
+                ["OpenMeteo:Tentativas"] = "1",
+                ["OpenMeteo:AtrasoRetentativaMs"] = "10",
+                ["OpenMeteo:TimeoutSegundos"] = "2"
             });
+        });
+
+        builder.ConfigureTestServices(services =>
+        {
+            // Mantém o cliente tipado e o pipeline de resiliência; troca só o "fio" HTTP.
+            services.AddHttpClient<IClimaProvider, OpenMeteoClimaProvider>()
+                .ConfigurePrimaryHttpMessageHandler(() => OpenMeteo);
         });
     }
 
@@ -60,6 +77,12 @@ public sealed class AgroLunarApiFactory : WebApplicationFactory<Program>
         if (File.Exists(_caminhoBanco))
             File.Delete(_caminhoBanco);
     }
+}
+
+/// <summary>Mesma API, mas com a Open-Meteo "fora do ar" (sempre 503).</summary>
+public sealed class AgroLunarApiFactoryClimaOffline : AgroLunarApiFactory
+{
+    public AgroLunarApiFactoryClimaOffline() => OpenMeteo.Disponivel = false;
 }
 
 public static class UsuariosSeed

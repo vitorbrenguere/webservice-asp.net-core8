@@ -57,3 +57,12 @@ public sealed class AcessoNegadoException : AppException
     public override int StatusCode => StatusCodes.Status403Forbidden;
     public override string Titulo => "Acesso negado";
 }
+
+/// <summary>Dependência indisponível e sem alternativa de fallback (503).</summary>
+public sealed class ServicoIndisponivelException : AppException
+{
+    public ServicoIndisponivelException(string message) : base(message) { }
+
+    public override int StatusCode => StatusCodes.Status503ServiceUnavailable;
+    public override string Titulo => "Serviço indisponível";
+}

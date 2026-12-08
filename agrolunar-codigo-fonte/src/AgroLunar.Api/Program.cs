@@ -7,6 +7,7 @@ builder.Services
     .AddApresentacao()                          // Controllers, ProblemDetails, Swagger
     .AddSeguranca(builder.Configuration)        // JWT, policies, rate limiting
     .AddCamadaDeNegocio()                       // Services
+    .AddIntegracoes(builder.Configuration)      // Open-Meteo (HTTP resiliente + cache)
     .AddCamadaDeDados();                        // EF Core + SQLite, Repositories, health check
 
 var app = builder.Build();
