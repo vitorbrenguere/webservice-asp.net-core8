@@ -12,21 +12,23 @@ public interface ILeituraSensorService
 {
     Task<PagedResponse<LeituraResponse>> ListarAsync(int talhaoId, LeituraListarQuery query, CancellationToken ct = default);
     Task<LeituraResponse> ObterAsync(int talhaoId, long id, CancellationToken ct = default);
-    Task<LeituraResponse> RegistrarAsync(int talhaoId, RegistrarLeituraRequest request, CancellationToken ct = default);
+    Task<LeituraRegistradaResponse> RegistrarAsync(int talhaoId, RegistrarLeituraRequest request, CancellationToken ct = default);
 }
 
 public sealed class LeituraSensorService : ILeituraSensorService
 {
     private readonly ILeituraSensorRepository _leituras;
     private readonly ITalhaoRepository _talhoes;
+    private readonly IAlertaService _alertas;
     private readonly IUsuarioAtual _usuarioAtual;
     private readonly TimeProvider _relogio;
 
-    public LeituraSensorService(ILeituraSensorRepository leituras, ITalhaoRepository talhoes,
+    public LeituraSensorService(ILeituraSensorRepository leituras, ITalhaoRepository talhoes, IAlertaService alertas,
         IUsuarioAtual usuarioAtual, TimeProvider relogio)
     {
         _leituras = leituras;
         _talhoes = talhoes;
+        _alertas = alertas;
         _usuarioAtual = usuarioAtual;
         _relogio = relogio;
     }
@@ -51,9 +53,9 @@ public sealed class LeituraSensorService : ILeituraSensorService
         return leitura.ParaResponse();
     }
 
-    public async Task<LeituraResponse> RegistrarAsync(int talhaoId, RegistrarLeituraRequest request, CancellationToken ct = default)
+    public async Task<LeituraRegistradaResponse> RegistrarAsync(int talhaoId, RegistrarLeituraRequest request, CancellationToken ct = default)
     {
-        await GarantirAcessoAoTalhaoAsync(talhaoId, ct);
+        var talhao = await _talhoes.ObterAcessivelAsync(talhaoId, _usuarioAtual, ct);
 
         var leitura = new LeituraSensor
         {
@@ -66,8 +68,16 @@ public sealed class LeituraSensorService : ILeituraSensorService
         };
 
         await _leituras.AdicionarAsync(leitura, ct);
+        var alertas = await _alertas.GerarParaLeituraAsync(talhao, leitura, ct);
+
+        // Um único SaveChanges: leitura e alertas são gravados na mesma transação.
         await _leituras.SalvarAlteracoesAsync(ct);
-        return leitura.ParaResponse();
+
+        return new LeituraRegistradaResponse
+        {
+            Leitura = leitura.ParaResponse(),
+            AlertasGerados = alertas.Select(AlertaResponse.De).ToList()
+        };
     }
 
     /// <summary>Consulta leve (EXISTS) que já aplica a regra de visibilidade por proprietário.</summary>

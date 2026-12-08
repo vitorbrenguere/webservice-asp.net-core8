@@ -1,3 +1,4 @@
+using AgroLunar.Api.Domain.Agronomia;
 using AgroLunar.Api.Domain.Entities;
 using AgroLunar.Api.Domain.Enums;
 
@@ -92,5 +93,60 @@ public static class DadosIniciais
         }
 
         return leituras.ToArray();
+    }
+
+    /// <summary>
+    /// Alertas de demonstração gerados pelas mesmas <see cref="RegrasDeAlerta"/> da API, aplicadas
+    /// em ordem cronológica às leituras do seed. Um alerta aberto não é duplicado; quando a condição
+    /// desaparece numa leitura seguinte, ele aparece como resolvido pela agrônoma.
+    /// Precisa ser declarado depois de <see cref="Leituras"/> e <see cref="CulturasParametros"/>
+    /// (ordem de inicialização de campos estáticos).
+    /// </summary>
+    public static readonly Alerta[] Alertas = GerarAlertas();
+
+    private static Alerta[] GerarAlertas()
+    {
+        const int agronomaId = 2;
+        var alertas = new List<Alerta>();
+        long id = 1;
+
+        foreach (var talhao in Talhoes)
+        {
+            var parametros = CulturasParametros.Single(c => c.Cultura == talhao.Cultura);
+            var abertos = new Dictionary<TipoAlerta, Alerta>();
+
+            foreach (var leitura in Leituras.Where(l => l.TalhaoId == talhao.Id).OrderBy(l => l.DataHora))
+            {
+                var detectados = RegrasDeAlerta.Avaliar(leitura, talhao.AreaHectares, parametros);
+                var tipos = detectados.Select(d => d.Tipo).ToHashSet();
+
+                foreach (var tipo in abertos.Keys.Where(t => !tipos.Contains(t)).ToList())
+                {
+                    abertos[tipo].Resolver(agronomaId, leitura.DataHora.AddHours(2),
+                        "Condição normalizada após ajuste de manejo (dado de demonstração).");
+                    abertos.Remove(tipo);
+                }
+
+                foreach (var d in detectados.Where(d => !abertos.ContainsKey(d.Tipo)))
+                {
+                    var alerta = new Alerta
+                    {
+                        Id = id++,
+                        TalhaoId = talhao.Id,
+                        LeituraSensorId = leitura.Id,
+                        Tipo = d.Tipo,
+                        Severidade = d.Severidade,
+                        Mensagem = d.Mensagem,
+                        ValorMedido = d.ValorMedido,
+                        ValorLimite = d.ValorLimite,
+                        CriadoEm = leitura.DataHora
+                    };
+                    alertas.Add(alerta);
+                    abertos[d.Tipo] = alerta;
+                }
+            }
+        }
+
+        return alertas.ToArray();
     }
 }

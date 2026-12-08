@@ -12,6 +12,7 @@ public class AgroLunarDbContext : DbContext
     public DbSet<Talhao> Talhoes => Set<Talhao>();
     public DbSet<LeituraSensor> LeiturasSensores => Set<LeituraSensor>();
     public DbSet<CulturaParametro> CulturasParametros => Set<CulturaParametro>();
+    public DbSet<Alerta> Alertas => Set<Alerta>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

@@ -68,6 +68,7 @@ public class AgroLunarApiFactory : WebApplicationFactory<Program>
     }
 
     public Task<HttpClient> CriarClienteAdminAsync() => CriarClienteAutenticadoAsync(UsuariosSeed.AdminEmail, UsuariosSeed.AdminSenha);
+    public Task<HttpClient> CriarClienteAgronomoAsync() => CriarClienteAutenticadoAsync(UsuariosSeed.AgronomoEmail, UsuariosSeed.AgronomoSenha);
     public Task<HttpClient> CriarClienteProdutorAsync() => CriarClienteAutenticadoAsync(UsuariosSeed.ProdutorEmail, UsuariosSeed.ProdutorSenha);
 
     protected override void Dispose(bool disposing)

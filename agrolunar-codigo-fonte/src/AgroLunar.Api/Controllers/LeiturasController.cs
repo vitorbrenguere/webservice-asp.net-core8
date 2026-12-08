@@ -31,13 +31,13 @@ public class LeiturasController : ControllerBase
     public async Task<ActionResult<LeituraResponse>> Obter(int talhaoId, long id, CancellationToken ct) =>
         Ok(await _service.ObterAsync(talhaoId, id, ct));
 
-    /// <summary>Registra uma nova leitura de sensor (ingestão IoT).</summary>
+    /// <summary>Registra uma nova leitura de sensor (ingestão IoT) e devolve os alertas que ela disparou.</summary>
     [HttpPost]
-    [ProducesResponseType<LeituraResponse>(StatusCodes.Status201Created)]
+    [ProducesResponseType<LeituraRegistradaResponse>(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
-    public async Task<ActionResult<LeituraResponse>> Registrar(int talhaoId, RegistrarLeituraRequest request, CancellationToken ct)
+    public async Task<ActionResult<LeituraRegistradaResponse>> Registrar(int talhaoId, RegistrarLeituraRequest request, CancellationToken ct)
     {
-        var criada = await _service.RegistrarAsync(talhaoId, request, ct);
-        return CreatedAtAction(nameof(Obter), new { talhaoId, id = criada.Id }, criada);
+        var registrada = await _service.RegistrarAsync(talhaoId, request, ct);
+        return CreatedAtAction(nameof(Obter), new { talhaoId, id = registrada.Leitura.Id }, registrada);
     }
 }

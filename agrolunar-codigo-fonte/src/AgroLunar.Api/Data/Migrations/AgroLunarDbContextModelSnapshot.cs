@@ -17,6 +17,225 @@ namespace AgroLunar.Api.Data.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "8.0.34");
 
+            modelBuilder.Entity("AgroLunar.Api.Domain.Entities.Alerta", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CriadoEm")
+                        .HasColumnType("TEXT");
+
+                    b.Property<long?>("LeituraSensorId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Mensagem")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ObservacaoResolucao")
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("Resolvido")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("ResolvidoEm")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("ResolvidoPorId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Severidade")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("TalhaoId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("TEXT");
+
+                    b.Property<double>("ValorLimite")
+                        .HasColumnType("REAL");
+
+                    b.Property<double>("ValorMedido")
+                        .HasColumnType("REAL");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LeituraSensorId");
+
+                    b.HasIndex("ResolvidoPorId");
+
+                    b.HasIndex("Resolvido", "Severidade", "CriadoEm");
+
+                    b.HasIndex("TalhaoId", "Resolvido", "Tipo");
+
+                    b.ToTable("Alertas", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1L,
+                            CriadoEm = new DateTime(2026, 11, 2, 12, 0, 0, 0, DateTimeKind.Utc),
+                            LeituraSensorId = 2L,
+                            Mensagem = "Umidade do solo em 49,3%, acima do máximo de 45%. Suspenda a irrigação para evitar encharcamento.",
+                            ObservacaoResolucao = "Condição normalizada após ajuste de manejo (dado de demonstração).",
+                            Resolvido = true,
+                            ResolvidoEm = new DateTime(2026, 11, 3, 14, 0, 0, 0, DateTimeKind.Utc),
+                            ResolvidoPorId = 2,
+                            Severidade = 2,
+                            TalhaoId = 1,
+                            Tipo = "ExcessoUmidade",
+                            ValorLimite = 45.0,
+                            ValorMedido = 49.299999999999997
+                        },
+                        new
+                        {
+                            Id = 2L,
+                            CriadoEm = new DateTime(2026, 11, 10, 12, 0, 0, 0, DateTimeKind.Utc),
+                            LeituraSensorId = 10L,
+                            Mensagem = "Umidade do solo em 24,8%, abaixo do mínimo de 25% para Soja. Risco de estresse hídrico.",
+                            ObservacaoResolucao = "Condição normalizada após ajuste de manejo (dado de demonstração).",
+                            Resolvido = true,
+                            ResolvidoEm = new DateTime(2026, 11, 16, 14, 0, 0, 0, DateTimeKind.Utc),
+                            ResolvidoPorId = 2,
+                            Severidade = 2,
+                            TalhaoId = 1,
+                            Tipo = "UmidadeCritica",
+                            ValorLimite = 25.0,
+                            ValorMedido = 24.800000000000001
+                        },
+                        new
+                        {
+                            Id = 3L,
+                            CriadoEm = new DateTime(2026, 11, 23, 12, 0, 0, 0, DateTimeKind.Utc),
+                            LeituraSensorId = 23L,
+                            Mensagem = "Umidade do solo em 47,9%, acima do máximo de 45%. Suspenda a irrigação para evitar encharcamento.",
+                            ObservacaoResolucao = "Condição normalizada após ajuste de manejo (dado de demonstração).",
+                            Resolvido = true,
+                            ResolvidoEm = new DateTime(2026, 11, 24, 14, 0, 0, 0, DateTimeKind.Utc),
+                            ResolvidoPorId = 2,
+                            Severidade = 2,
+                            TalhaoId = 1,
+                            Tipo = "ExcessoUmidade",
+                            ValorLimite = 45.0,
+                            ValorMedido = 47.899999999999999
+                        },
+                        new
+                        {
+                            Id = 4L,
+                            CriadoEm = new DateTime(2026, 11, 4, 12, 0, 0, 0, DateTimeKind.Utc),
+                            LeituraSensorId = 34L,
+                            Mensagem = "Umidade do solo em 23,5%, abaixo do mínimo de 24% para Milho. Risco de estresse hídrico.",
+                            ObservacaoResolucao = "Condição normalizada após ajuste de manejo (dado de demonstração).",
+                            Resolvido = true,
+                            ResolvidoEm = new DateTime(2026, 11, 9, 14, 0, 0, 0, DateTimeKind.Utc),
+                            ResolvidoPorId = 2,
+                            Severidade = 2,
+                            TalhaoId = 2,
+                            Tipo = "UmidadeCritica",
+                            ValorLimite = 24.0,
+                            ValorMedido = 23.5
+                        },
+                        new
+                        {
+                            Id = 5L,
+                            CriadoEm = new DateTime(2026, 11, 17, 12, 0, 0, 0, DateTimeKind.Utc),
+                            LeituraSensorId = 47L,
+                            Mensagem = "Umidade do solo em 49,0%, acima do máximo de 44%. Suspenda a irrigação para evitar encharcamento.",
+                            ObservacaoResolucao = "Condição normalizada após ajuste de manejo (dado de demonstração).",
+                            Resolvido = true,
+                            ResolvidoEm = new DateTime(2026, 11, 18, 14, 0, 0, 0, DateTimeKind.Utc),
+                            ResolvidoPorId = 2,
+                            Severidade = 2,
+                            TalhaoId = 2,
+                            Tipo = "ExcessoUmidade",
+                            ValorLimite = 44.0,
+                            ValorMedido = 49.0
+                        },
+                        new
+                        {
+                            Id = 6L,
+                            CriadoEm = new DateTime(2026, 11, 29, 12, 0, 0, 0, DateTimeKind.Utc),
+                            LeituraSensorId = 59L,
+                            Mensagem = "Umidade do solo em 23,7%, abaixo do mínimo de 24% para Milho. Risco de estresse hídrico.",
+                            Resolvido = false,
+                            Severidade = 2,
+                            TalhaoId = 2,
+                            Tipo = "UmidadeCritica",
+                            ValorLimite = 24.0,
+                            ValorMedido = 23.699999999999999
+                        },
+                        new
+                        {
+                            Id = 7L,
+                            CriadoEm = new DateTime(2026, 11, 1, 12, 0, 0, 0, DateTimeKind.Utc),
+                            LeituraSensorId = 61L,
+                            Mensagem = "Umidade do solo em 22,7%, abaixo do mínimo de 28% para Café. Risco de estresse hídrico.",
+                            ObservacaoResolucao = "Condição normalizada após ajuste de manejo (dado de demonstração).",
+                            Resolvido = true,
+                            ResolvidoEm = new DateTime(2026, 11, 4, 14, 0, 0, 0, DateTimeKind.Utc),
+                            ResolvidoPorId = 2,
+                            Severidade = 3,
+                            TalhaoId = 3,
+                            Tipo = "UmidadeCritica",
+                            ValorLimite = 28.0,
+                            ValorMedido = 22.699999999999999
+                        },
+                        new
+                        {
+                            Id = 8L,
+                            CriadoEm = new DateTime(2026, 11, 11, 12, 0, 0, 0, DateTimeKind.Utc),
+                            LeituraSensorId = 71L,
+                            Mensagem = "Umidade do solo em 49,7%, acima do máximo de 48%. Suspenda a irrigação para evitar encharcamento.",
+                            ObservacaoResolucao = "Condição normalizada após ajuste de manejo (dado de demonstração).",
+                            Resolvido = true,
+                            ResolvidoEm = new DateTime(2026, 11, 12, 14, 0, 0, 0, DateTimeKind.Utc),
+                            ResolvidoPorId = 2,
+                            Severidade = 2,
+                            TalhaoId = 3,
+                            Tipo = "ExcessoUmidade",
+                            ValorLimite = 48.0,
+                            ValorMedido = 49.700000000000003
+                        },
+                        new
+                        {
+                            Id = 9L,
+                            CriadoEm = new DateTime(2026, 11, 20, 12, 0, 0, 0, DateTimeKind.Utc),
+                            LeituraSensorId = 80L,
+                            Mensagem = "Umidade do solo em 27,9%, abaixo do mínimo de 28% para Café. Risco de estresse hídrico.",
+                            ObservacaoResolucao = "Condição normalizada após ajuste de manejo (dado de demonstração).",
+                            Resolvido = true,
+                            ResolvidoEm = new DateTime(2026, 11, 25, 14, 0, 0, 0, DateTimeKind.Utc),
+                            ResolvidoPorId = 2,
+                            Severidade = 2,
+                            TalhaoId = 3,
+                            Tipo = "UmidadeCritica",
+                            ValorLimite = 28.0,
+                            ValorMedido = 27.899999999999999
+                        },
+                        new
+                        {
+                            Id = 10L,
+                            CriadoEm = new DateTime(2026, 11, 26, 12, 0, 0, 0, DateTimeKind.Utc),
+                            LeituraSensorId = 86L,
+                            Mensagem = "Umidade do solo em 22,6%, abaixo do mínimo de 28% para Café. Risco de estresse hídrico.",
+                            ObservacaoResolucao = "Condição normalizada após ajuste de manejo (dado de demonstração).",
+                            Resolvido = true,
+                            ResolvidoEm = new DateTime(2026, 11, 30, 14, 0, 0, 0, DateTimeKind.Utc),
+                            ResolvidoPorId = 2,
+                            Severidade = 3,
+                            TalhaoId = 3,
+                            Tipo = "UmidadeCritica",
+                            ValorLimite = 28.0,
+                            ValorMedido = 22.600000000000001
+                        });
+                });
+
             modelBuilder.Entity("AgroLunar.Api.Domain.Entities.CulturaParametro", b =>
                 {
                     b.Property<int>("Id")
@@ -1210,6 +1429,29 @@ namespace AgroLunar.Api.Data.Migrations
                             Papel = "Produtor",
                             SenhaHash = "PBKDF2-SHA256$100000$Lnu8vO6AtKcBc2z2PZh2Rw==$DyaRnnaibB13CC26NvgO6/OKkcJbSA+a4iRlRKapzME="
                         });
+                });
+
+            modelBuilder.Entity("AgroLunar.Api.Domain.Entities.Alerta", b =>
+                {
+                    b.HasOne("AgroLunar.Api.Domain.Entities.LeituraSensor", "Leitura")
+                        .WithMany()
+                        .HasForeignKey("LeituraSensorId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("AgroLunar.Api.Domain.Entities.Usuario", null)
+                        .WithMany()
+                        .HasForeignKey("ResolvidoPorId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("AgroLunar.Api.Domain.Entities.Talhao", "Talhao")
+                        .WithMany()
+                        .HasForeignKey("TalhaoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Leitura");
+
+                    b.Navigation("Talhao");
                 });
 
             modelBuilder.Entity("AgroLunar.Api.Domain.Entities.LeituraSensor", b =>

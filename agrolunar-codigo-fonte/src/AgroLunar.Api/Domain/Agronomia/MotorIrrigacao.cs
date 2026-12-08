@@ -50,6 +50,11 @@ public sealed record ResultadoIrrigacao(
 /// </summary>
 public static class MotorIrrigacao
 {
+    private static readonly System.Globalization.CultureInfo PtBr = System.Globalization.CultureInfo.GetCultureInfo("pt-BR");
+
+    /// <summary>Formata mensagens sempre em pt-BR, independentemente da cultura da máquina.</summary>
+    private static string T(FormattableString mensagem) => mensagem.ToString(PtBr);
+
     public const double FatorChuvaEfetiva = 0.8;
     public const double LaminaMaximaDiariaMm = 12;
     public const double LitrosPorMmPorHectare = 10_000;
@@ -73,7 +78,7 @@ public static class MotorIrrigacao
             decisao = DecisaoIrrigacao.NaoIrrigar;
             prioridade = NivelPrioridade.Baixa;
             lamina = 0;
-            justificativas.Add($"Umidade de {e.UmidadeAtual:F1}% está acima do máximo de {p.UmidadeMaxima:F0}% para {p.Cultura}: irrigar causaria encharcamento e perda de água por drenagem.");
+            justificativas.Add(T($"Umidade de {e.UmidadeAtual:F1}% está acima do máximo de {p.UmidadeMaxima:F0}% para {p.Cultura}: irrigar causaria encharcamento e perda de água por drenagem."));
         }
         else if (e.UmidadeAtual < p.UmidadeMinima)
         {
@@ -82,36 +87,36 @@ public static class MotorIrrigacao
             decisao = DecisaoIrrigacao.IrrigarAgora;
             prioridade = NivelPrioridade.Alta;
             lamina = Limitar(Math.Max(necessidadeLiquida, deficitAteMinimo));
-            justificativas.Add($"Umidade de {e.UmidadeAtual:F1}% está abaixo do mínimo de {p.UmidadeMinima:F0}%: risco de estresse hídrico.");
+            justificativas.Add(T($"Umidade de {e.UmidadeAtual:F1}% está abaixo do mínimo de {p.UmidadeMinima:F0}%: risco de estresse hídrico."));
             if (chuvaEfetiva > 0)
-                justificativas.Add($"A chuva prevista ({e.ChuvaPrevista48hMm:F1} mm) foi descontada, mas não chega a tempo de evitar o estresse.");
+                justificativas.Add(T($"A chuva prevista ({e.ChuvaPrevista48hMm:F1} mm) foi descontada, mas não chega a tempo de evitar o estresse."));
         }
         else if (e.UmidadeAtual >= p.UmidadeIdeal)
         {
             decisao = DecisaoIrrigacao.NaoIrrigar;
             prioridade = NivelPrioridade.Baixa;
             lamina = 0;
-            justificativas.Add($"Umidade de {e.UmidadeAtual:F1}% está na faixa adequada ({p.UmidadeIdeal:F0}% a {p.UmidadeMaxima:F0}%): a reserva do solo cobre a demanda do dia ({etc:F1} mm).");
+            justificativas.Add(T($"Umidade de {e.UmidadeAtual:F1}% está na faixa adequada ({p.UmidadeIdeal:F0}% a {p.UmidadeMaxima:F0}%): a reserva do solo cobre a demanda do dia ({etc:F1} mm)."));
         }
         else if (necessidadeLiquida <= 0)
         {
             decisao = DecisaoIrrigacao.AdiarIrrigacao;
             prioridade = NivelPrioridade.Baixa;
             lamina = 0;
-            justificativas.Add($"Há déficit de {deficit + etc:F1} mm, mas a chuva prevista de {e.ChuvaPrevista48hMm:F1} mm nas próximas 48h (efetiva: {chuvaEfetiva:F1} mm) deve cobri-lo.");
+            justificativas.Add(T($"Há déficit de {deficit + etc:F1} mm, mas a chuva prevista de {e.ChuvaPrevista48hMm:F1} mm nas próximas 48h (efetiva: {chuvaEfetiva:F1} mm) deve cobri-lo."));
         }
         else
         {
             decisao = DecisaoIrrigacao.IrrigarHoje;
             prioridade = NivelPrioridade.Media;
             lamina = Limitar(necessidadeLiquida);
-            justificativas.Add($"Umidade de {e.UmidadeAtual:F1}% abaixo do ideal de {p.UmidadeIdeal:F0}%: déficit do solo de {deficit:F1} mm mais a demanda da cultura de {etc:F1} mm.");
+            justificativas.Add(T($"Umidade de {e.UmidadeAtual:F1}% abaixo do ideal de {p.UmidadeIdeal:F0}%: déficit do solo de {deficit:F1} mm mais a demanda da cultura de {etc:F1} mm."));
             if (chuvaEfetiva > 0)
-                justificativas.Add($"Foram descontados {chuvaEfetiva:F1} mm de chuva efetiva prevista.");
+                justificativas.Add(T($"Foram descontados {chuvaEfetiva:F1} mm de chuva efetiva prevista."));
         }
 
         if (lamina >= LaminaMaximaDiariaMm)
-            justificativas.Add($"Lâmina limitada a {LaminaMaximaDiariaMm} mm/dia para evitar escoamento superficial; reavalie amanhã.");
+            justificativas.Add(T($"Lâmina limitada a {LaminaMaximaDiariaMm} mm/dia para evitar escoamento superficial; reavalie amanhã."));
 
         var volume = lamina * LitrosPorMmPorHectare * e.AreaHectares;
         var convencional = p.LaminaConvencionalMmDia * LitrosPorMmPorHectare * e.AreaHectares;
